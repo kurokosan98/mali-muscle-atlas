@@ -361,6 +361,75 @@ await step('about.动作演示版权声明位于边界与声明', async () => {
   return { legalHasGym: /Gym visual/.test(r.legal), footerLink: r.footerLink };
 });
 
+await step('injuries.损伤列表、分组筛选与闭环链接', async () => {
+  await go('#/injuries', 1200);
+  const a = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.injury-card').length,
+    filters: document.querySelectorAll('.injury-filter .ifl').length,
+    teaser: document.querySelectorAll('.rehab-group-links .rgl').length,
+    h1: document.querySelector('h1')?.textContent.trim(),
+  }));
+  assert(a.cards === 62 && a.filters === 14 && a.teaser === 5 && a.h1 === '运动损伤与康复参考', 'injuries list wrong: ' + JSON.stringify(a));
+  await go('#/injuries?group=' + encodeURIComponent('膝部'), 900);
+  const b = await page.evaluate(() => ({ cards: document.querySelectorAll('.injury-card').length, active: document.querySelector('.ifl.active')?.textContent.trim(), intro: document.querySelector('.group-intro')?.textContent || '' }));
+  assert(b.cards === 9 && /膝部/.test(b.active || '') && /膝部韧带/.test(b.intro), 'injury group filter wrong: ' + JSON.stringify(b));
+  return { total: a.cards, knee: b.cards };
+});
+await step('injury.损伤详情与关联训练', async () => {
+  await go('#/injury/patellar-tendinopathy', 1100);
+  const r = await page.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent.trim(),
+    blocks: document.querySelectorAll('.detail-main .block-title').length,
+    refs: [...document.querySelectorAll('.rehab-ref')].map((x) => x.querySelector('b')?.textContent.trim()),
+    points: [...document.querySelectorAll('.side-card a.link-tag[href^="#/pain/"]')].map((x) => x.textContent.trim()),
+    source: /运动损伤解剖学/.test(document.querySelector('.source-note')?.textContent || ''),
+  }));
+  assert(r.h1 === '髌腱炎（跳跃膝）' && r.blocks >= 5 && r.refs.length === 3 && r.refs.includes('平衡板站立/深蹲'), 'injury detail wrong: ' + JSON.stringify(r));
+  assert(r.points.includes('膝前侧') && r.source, 'injury detail relations/source wrong: ' + JSON.stringify(r));
+  return { refs: r.refs, points: r.points };
+});
+await step('rehab.康复训练列表与详情', async () => {
+  await go('#/rehab', 1200);
+  const a = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.rehab-card').length,
+    sections: [...document.querySelectorAll('.rehab-section')].map((s) => s.querySelectorAll('.rehab-card').length),
+    h1: document.querySelector('h1')?.textContent.trim(),
+  }));
+  assert(a.cards === 38 && a.h1 === '康复训练参考' && a.sections.join(',') === '4,9,2,10,13', 'rehab list wrong: ' + JSON.stringify(a));
+  await go('#/rehab/deadlift', 1100);
+  const b = await page.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent.trim(),
+    steps: document.querySelectorAll('.step-list li').length,
+    cues: document.querySelectorAll('.cue-list li').length,
+    rows: document.querySelectorAll('.ana-table tbody tr').length,
+    used: [...document.querySelectorAll('.injury-mini b')].map((x) => x.textContent.trim()),
+  }));
+  assert(b.h1 === '硬拉' && b.steps >= 2 && b.cues >= 2 && b.rows >= 1 && b.used.length >= 1, 'rehab detail wrong: ' + JSON.stringify(b));
+  return { list: a.sections, detail: b };
+});
+await step('pain.点位结果关联运动损伤与入口', async () => {
+  await go('#/pain/P17', 1100);
+  const r = await page.evaluate(() => ({
+    title: document.querySelector('h1')?.textContent.trim(),
+    inj: [...document.querySelectorAll('.related-injuries .injury-mini b')].map((x) => x.textContent.trim()),
+    more: document.querySelector('.related-injuries .btn')?.getAttribute('href'),
+  }));
+  assert(r.inj.length >= 5 && r.inj.includes('髌腱炎（跳跃膝）') && r.more === '#/injuries', 'pain result related injuries wrong: ' + JSON.stringify(r));
+  await go('#/pain', 1000);
+  const e = await page.evaluate(() => ({ entry: !!document.querySelector('.pain-injury-entry'), links: [...document.querySelectorAll('.pain-injury-entry a')].map((a) => a.getAttribute('href')) }));
+  assert(e.entry && e.links.includes('#/injuries') && e.links.includes('#/rehab'), 'pain entry wrong: ' + JSON.stringify(e));
+  return { injuries: r.inj.length, entry: e.links };
+});
+await step('search.损伤与康复训练可检索', async () => {
+  await go('#/search?q=' + encodeURIComponent('跟腱'), 1000);
+  const r = await page.evaluate(() => ({
+    groups: [...document.querySelectorAll('.sr-group .block-title')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()),
+    links: [...document.querySelectorAll('.sr-item')].map((a) => a.getAttribute('href')),
+  }));
+  assert(r.links.some((h) => /#\/injury\/achilles/.test(h || '')) && r.groups.some((g) => /运动损伤/.test(g)), 'search injuries failed: ' + JSON.stringify(r).slice(0, 200));
+  return { groups: r.groups };
+});
+
 // ---------- 3. 疼痛点位
 await go('#/pain', 800);
 await step('pain.点击人体点位跳转结果页', async () => {
@@ -443,7 +512,7 @@ await step('about.纠错模态提交闭环', async () => {
 // ---------- 6. 布局溢出检查
 await step('layout.桌面无横向溢出', async () => {
   const out = [];
-  for (const h of ['#/', '#/explore', '#/exercises', '#/exercises?muscle=gluteus-maximus', '#/exercise/glute-bridge', '#/muscle/gluteus-maximus', '#/pain', '#/pain/P04', '#/issue/rotator-cuff-related', '#/search?q=%E8%82%A9', '#/about']) {
+  for (const h of ['#/', '#/explore', '#/exercises', '#/exercises?muscle=gluteus-maximus', '#/exercise/glute-bridge', '#/muscle/gluteus-maximus', '#/pain', '#/pain/P04', '#/issue/rotator-cuff-related', '#/search?q=%E8%82%A9', '#/about', '#/injuries', '#/injury/patellar-tendinopathy', '#/rehab', '#/rehab/deadlift']) {
     await go(h, 1100);
     const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
     out.push({ h, overflow: r.sw - r.cw });

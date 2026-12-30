@@ -6,8 +6,12 @@ import { EXERCISE_MEDIA, EXERCISE_MEDIA_SOURCE } from './exerciseMedia.js';
 import { DATASET_NAME_ZH } from './datasetNameMap.js';
 import { ISSUES, ISSUE_MAP } from './issues.js';
 import { PAIN_POINTS, PAIN_MAP, STRENGTH_LEVELS, STRENGTH_ORDER, RED_FLAGS } from './pain.js';
+import { INJURIES, INJURY_MAP, INJURY_GROUPS, injuriesOfRegion } from './injuries.js';
+import { REHAB, REHAB_MAP, REHAB_GROUPS, rehabOfGroup } from './rehab.js';
 
 export { REGIONS, REGION_MAP, LAYER_NOTE, MUSCLES, MUSCLE_MAP, musclesOfRegion, EXERCISE_TYPES, DIFFICULTIES, EQUIPMENTS, ISSUES, ISSUE_MAP, PAIN_POINTS, PAIN_MAP, STRENGTH_LEVELS, STRENGTH_ORDER, RED_FLAGS, CURATED_EXERCISES, DATASET_EXERCISES, EXERCISE_MEDIA, EXERCISE_MEDIA_SOURCE };
+export { INJURIES, INJURY_MAP, INJURY_GROUPS, injuriesOfRegion, REHAB, REHAB_MAP, REHAB_GROUPS, rehabOfGroup };
+export const INJURY_SOURCE = '参考《运动损伤解剖学：康复训练》（Leigh Brandon 著，人民邮电出版社，2017）相关章节整理改写，仅供科普参考，不构成诊断或治疗方案。';
 
 /** 完整动作库：精选动作（本站整理审校，含要点、注意事项与常见错误）+ 数据集扩展动作（中文步骤 + 演示 GIF） */
 export const EXERCISES = [...CURATED_EXERCISES, ...DATASET_EXERCISES];
@@ -55,6 +59,16 @@ export function painPointsForMuscle(muscleId) {
   return out.sort((a, b) => STRENGTH_ORDER[a.strength] - STRENGTH_ORDER[b.strength]);
 }
 
+/** 疼痛点位 → 可能相关的运动损伤（参考） */
+export function injuriesForPoint(pointId) {
+  return INJURIES.filter((x) => x.points.includes(pointId));
+}
+
+/** 康复训练 → 书中推荐该训练的相关损伤 */
+export function injuriesForRehab(rehabId) {
+  return INJURIES.filter((x) => x.rehabRefs.includes(rehabId));
+}
+
 /** 常见问题 → 关联点位 / 肌肉 */
 export function pointsForIssue(issueId) {
   return PAIN_POINTS.filter((p) => p.issues.some((i) => i.id === issueId))
@@ -72,14 +86,16 @@ function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 /** 全站搜索：肌肉 / 动作 / 常见问题 / 疼痛点位（P-09） */
 export function searchAll(q) {
   const nq = norm(q);
-  const empty = { q, muscles: [], exercises: [], issues: [], points: [] };
+  const empty = { q, muscles: [], exercises: [], issues: [], points: [], injuries: [], rehab: [] };
   if (!nq) return empty;
   const hit = (...fields) => fields.filter(Boolean).some((f) => norm(f).includes(nq));
   const muscles = MUSCLES.filter((m) => hit(m.zh, m.en, m.alias, m.group, REGION_MAP[m.region]?.zh, ...m.match.map((k) => k.replace('=', ''))));
   const exercises = EXERCISES.filter((e) => hit(e.name, e.nameEn, e.alias, e.summary, e.type, e.equipment, ...e.regions.map((r) => REGION_MAP[r]?.zh)));
   const issues = ISSUES.filter((i) => hit(i.zh, i.alias, i.what, i.signs.join(' '), i.triggers.join(' ')));
   const points = PAIN_POINTS.filter((p) => hit(p.name, p.desc, REGION_MAP[p.region]?.zh));
-  return { q, muscles, exercises, issues, points };
+  const injuries = INJURIES.filter((x) => hit(x.zh, x.group, x.summary, x.symptoms.join(' '), x.causes.join(' ')));
+  const rehab = REHAB.filter((r) => hit(r.zh, r.group, r.summary, r.desc.join(' ')));
+  return { q, muscles, exercises, issues, points, injuries, rehab };
 }
 
 /** 术语建议：无结果时给出常见同义词 */

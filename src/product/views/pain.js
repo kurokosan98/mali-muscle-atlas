@@ -1,4 +1,4 @@
-import { PAIN_POINTS, PAIN_MAP, REGION_MAP, REGIONS, MUSCLE_MAP, ISSUE_MAP, STRENGTH_ORDER, muscleName } from '../data/index.js';
+import { PAIN_POINTS, PAIN_MAP, REGION_MAP, REGIONS, MUSCLE_MAP, ISSUE_MAP, STRENGTH_ORDER, muscleName, INJURIES, REHAB, injuriesForPoint } from '../data/index.js';
 import { pageHead, icon, esc, tag, strengthBadge, painDisclaimer, redFlagsBlock, credBar, emptyState } from '../ui.js';
 
 function sideCN(side) { return side === 'front' ? '正面' : '背面'; }
@@ -78,6 +78,14 @@ export function painView({ query }) {
         ${credBar({ compact: true, entity: '疼痛位置查询' })}
       </aside>
     </div>
+
+    <section class="pain-injury-entry card">
+      <div class="pie-copy">${icon('alert')}<div>
+        <h2>运动损伤与康复训练参考 <span class="pill">${INJURIES.length} 种损伤 · ${REHAB.length} 项康复训练</span></h2>
+        <p>在点位结果之外，可按身体部位浏览常见运动损伤的表现、诱因、一般处理原则与参考恢复时间，以及配套的康复训练动作描述与要领；也可在下方点位结果中查看「可能相关的运动损伤」。内容参考《运动损伤解剖学：康复训练》整理改写，<b>仅作科普参考，不替代就医</b>。</p>
+      </div></div>
+      <div class="pie-actions"><a class="btn btn-primary" href="#/injuries">${icon('locate')} 按部位查看运动损伤</a><a class="btn btn-soft" href="#/rehab">${icon('train')} 康复训练速查</a></div>
+    </section>
   </div>`;
 }
 
@@ -148,6 +156,19 @@ export function painResultView({ params }) {
         </div>
       </section>
     </div>
+
+    ${(() => {
+      const inj = injuriesForPoint(p.id);
+      return `<section class="card block related-injuries">
+        <div class="block-head">
+          <h2 class="block-title">${icon('alert')} 可能相关的运动损伤（参考）</h2>
+          <span class="pill">${inj.length} 个词条</span>
+        </div>
+        <p class="block-lead">以下损伤在书中的部位或表现与该点位相近，仅作科普延伸阅读；<b>不代表你存在这些损伤</b>，确诊需要医生检查。</p>
+        ${inj.length ? `<div class="injury-mini-grid">${inj.map((x) => `<a class="injury-mini" href="#/injury/${x.id}"><b>${esc(x.zh)}</b><span>${esc(x.group)}${x.urgent ? ' · 尽快就医评估' : ''}</span>${icon('arrowRight')}</a>`).join('')}</div>` : `<p class="muted small">该点位暂未关联损伤词条，可前往「运动损伤与康复参考」按部位浏览。</p>`}
+        <div class="block-foot"><a class="btn btn-soft btn-sm" href="#/injuries">查看全部 ${INJURIES.length} 种运动损伤与 ${REHAB.length} 项康复训练 ${icon('arrowRight')}</a></div>
+      </section>`;
+    })()}
 
     <section class="result-explain card">
       <h3>${icon('info')} 结果说明</h3>

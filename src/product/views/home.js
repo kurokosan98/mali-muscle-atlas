@@ -1,5 +1,5 @@
 import { icon, esc } from '../ui.js';
-import { MUSCLES, EXERCISES, PAIN_POINTS, ISSUES } from '../data/index.js';
+import { MUSCLES, EXERCISES, PAIN_POINTS, ISSUES, INJURIES, REHAB } from '../data/index.js';
 
 function heroFigure() {
   // 首页主视觉：真实 3D 肌腱模式模型渲染图（肌腱 / 韧带 / 筋膜为蓝色，骨骼为淡色参照）+ 结构标注
@@ -76,7 +76,7 @@ export function homeView() {
           <div class="entry-ico">${icon('locate')}</div>
           <h3>疼痛位置查询</h3>
           <p>在正面或背面人体点位图上选择不适位置，查看可能涉及的肌肉与常见问题，以及何时应该就医。</p>
-          <ul class="mini-list"><li>${PAIN_POINTS.length} 个常见体表点位，覆盖全身</li><li>候选式清单 + 三级关联强度，不含概率数字</li><li>免责说明、红旗症状与就医建议常驻可见</li></ul>
+          <ul class="mini-list"><li>${PAIN_POINTS.length} 个常见体表点位，覆盖全身</li><li>候选式清单 + 三级关联强度，不含概率数字</li><li>延伸：${INJURIES.length} 种运动损伤与 ${REHAB.length} 项康复训练参考</li></ul>
           <a class="btn btn-primary" href="#/pain">${icon('locate')} 查询疼痛位置 ${icon('arrowRight')}</a>
         </article>
       </div>
