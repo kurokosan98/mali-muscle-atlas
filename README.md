@@ -1,5 +1,7 @@
 # 肌理 Muscle Atlas · 人体 3D 肌肉科普与训练辅助
 
+> 仓库地址：GitHub <https://github.com/kurokosan98/mali-muscle-atlas> · Gitee <https://gitee.com/coder-shenjun/mali-muscle-atlas>
+
 独立开发的人体 3D 肌肉科普与训练辅助 Web 应用：用交互式 3D 模型认识肌腱、韧带、骨骼与肌肉，按区域 / 肌肉 / 可用器械查找训练动作（含动作演示 GIF），并在身体不适时以**候选式、非诊断**的方式了解可能涉及的肌肉与常见问题。
 
 > 3D 模型渲染部分引用了开源项目 [human-atlas-3d](https://github.com/wangzh12023/human-atlas-3d)（MIT）的渲染引擎模块作为第三方组件；产品定位、内容体系、页面交互、动作库/演示与定位示意等均为本项目独立实现，与上游项目无隶属关系。
