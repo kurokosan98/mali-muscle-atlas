@@ -105,7 +105,7 @@ export function aboutView() {
           <h2 class="block-title">${icon('shield')} 数据来源与致谢</h2>
           <ul class="dot-list">
             <li><b>3D 解剖数据：</b>BodyParts3D，Database Center for Life Science（DBCLS），采用 CC BY 4.0 许可；Human Reference Atlas（HRA）3D Reference Organs，NIH HuBMAP，采用 CC BY 4.0 许可。</li>
-            <li><b>3D 渲染引擎：</b>开源项目 <a href="https://github.com/wangzh12023/human-atlas-3d" target="_blank" rel="noopener">human-atlas-3d</a>（MIT License），基于 three.js、meshoptimizer 与 WebGL2。</li>
+            <li><b>第三方 3D 渲染组件：</b>本项目在 3D 模型渲染部分使用了开源项目 <a href="https://github.com/wangzh12023/human-atlas-3d" target="_blank" rel="noopener">human-atlas-3d</a>（MIT License，基于 three.js、meshoptimizer 与 WebGL2）的渲染引擎模块，保留其原始许可与署名；产品界面、内容与交互均为独立实现，与上游项目无隶属关系。</li>
             <li><b>动作演示与扩展动作数据：</b>开源项目 <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener">hasaneyldrm/exercises-dataset</a>（数据集结构、动作名称原文与 10 种语言步骤为 MIT 许可；动作中文名称由本站术语表翻译整理）。其中动作演示 GIF 与缩略图为 <b>© Gym visual — <a href="https://gymvisual.com/" target="_blank" rel="noopener">gymvisual.com</a></b> 的 180×180 原始素材，按该仓库 NOTICE 要求保留署名与分辨率使用；如需再分发媒体素材，请自行确认 Gym visual 的使用条款。</li>
             <li><b>字体与图标：</b>Inter（SIL Open Font License）；界面图标为自绘线性图标，遵循统一 1.7px 线宽规范。</li>
             <li><b>使用边界：</b>请勿将模型与内容用于任何医疗诊疗、法律鉴定或商业培训中的专业判断依据。</li>

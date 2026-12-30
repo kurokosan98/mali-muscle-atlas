@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Zihan Wang
+Copyright (c) 2026 肌理 Muscle Atlas
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+------------------------------------------------------------------------------
+This project uses / includes third-party open-source components that are
+licensed separately and retain their own copyright and license terms:
+
+- 3D rendering engine modules in src/engine/ are from the open-source project
+  human-atlas-3d (https://github.com/wangzh12023/human-atlas-3d), MIT License,
+  Copyright (c) 2026 Zihan Wang. See src/engine/LICENSE-human-atlas-3d.txt.
+- 3D anatomy model data in public/data/ are from BodyParts3D (DBCLS) and
+  Human Reference Atlas (NIH HuBMAP), CC BY 4.0. See public/data/LICENSE.
+- Exercise demo media (GIF / thumbnails) are (c) Gym visual - https://gymvisual.com/
+  used under the terms described in NOTICE.md.
+
+See NOTICE.md for full third-party notices.

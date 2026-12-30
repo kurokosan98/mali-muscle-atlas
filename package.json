@@ -1,30 +1,23 @@
 {
-  "name": "human-atlas-3d",
+  "name": "mali-muscle-atlas",
   "private": true,
   "version": "1.0.0",
   "license": "MIT",
-  "homepage": "https://github.com/wangzh12023/human-atlas-3d#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/wangzh12023/human-atlas-3d.git"
-  },
-  "bugs": {
-    "url": "https://github.com/wangzh12023/human-atlas-3d/issues"
-  },
   "engines": {
     "node": ">=22.12.0"
   },
   "keywords": [
     "anatomy",
+    "fitness",
+    "muscle-atlas",
     "threejs",
     "webgl",
     "education",
-    "visualization",
-    "bodyparts3d",
-    "human-reference-atlas"
+    "exercises",
+    "health"
   ],
   "type": "module",
-  "description": "Interactive 3D human anatomy atlas (male / female) with sports-focused regional close-ups",
+  "description": "肌理 Muscle Atlas - 人体 3D 肌肉科普与训练辅助 Web 应用（独立产品；3D 渲染引用开源项目 human-atlas-3d 的引擎模块）",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

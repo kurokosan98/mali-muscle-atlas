@@ -1,7 +1,9 @@
 # 肌理 Muscle Atlas · 人体 3D 肌肉科普与训练辅助
 
-基于开源 3D 解剖引擎 [human-atlas-3d](https://github.com/wangzh12023/human-atlas-3d) 构建的中文科普 Web 应用：用交互式 3D 模型认识肌腱、韧带、骨骼与肌肉，按区域 / 肌肉 / 可用器械查找训练动作（含动作演示 GIF），并在身体不适时以**候选式、非诊断**的方式了解可能涉及的肌肉与常见问题。
+独立开发的人体 3D 肌肉科普与训练辅助 Web 应用：用交互式 3D 模型认识肌腱、韧带、骨骼与肌肉，按区域 / 肌肉 / 可用器械查找训练动作（含动作演示 GIF），并在身体不适时以**候选式、非诊断**的方式了解可能涉及的肌肉与常见问题。
 
+> 3D 模型渲染部分引用了开源项目 [human-atlas-3d](https://github.com/wangzh12023/human-atlas-3d)（MIT）的渲染引擎模块作为第三方组件；产品定位、内容体系、页面交互、动作库/演示与定位示意等均为本项目独立实现，与上游项目无隶属关系。
+>
 > 内容仅用于科普认知，不构成医疗诊断、治疗或训练处方。
 
 ## 功能概览
@@ -49,7 +51,7 @@ npm run preview -- --host 127.0.0.1 --port 4173
 
 ```
 src/
-  engine/            3D 渲染引擎（Atlas / CameraRig / 着色器，来自 human-atlas-3d）
+  engine/            第三方 3D 渲染组件（Atlas / CameraRig / 着色器，引用自 human-atlas-3d，MIT，见 LICENSE-human-atlas-3d.txt）
   product/
     app.js           Hash 路由、页头页脚、全局搜索、纠错模态
     explore3d.js     3D 探索控制器（展示模式、选中高亮、聚焦、取景）
@@ -67,6 +69,6 @@ public/
 ## 数据与素材来源
 
 - **3D 解剖数据**：BodyParts3D（DBCLS）与 Human Reference Atlas（NIH HuBMAP），CC BY 4.0。
-- **渲染引擎**：[human-atlas-3d](https://github.com/wangzh12023/human-atlas-3d)（MIT），基于 three.js、meshoptimizer、WebGL2。
+- **第三方 3D 渲染组件**：本项目使用了开源项目 [human-atlas-3d](https://github.com/wangzh12023/human-atlas-3d)（MIT）的渲染引擎模块（基于 three.js、meshoptimizer、WebGL2）作为渲染组件，保留其原始许可与署名，未对其上游项目进行二次开发或再分发；本项目与上游项目无隶属关系。
 - **扩展动作数据与演示**：[hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)。数据集结构、动作名称原文与多语言步骤为 MIT；演示 GIF 与缩略图为 **© Gym visual — https://gymvisual.com/** 的 180×180 原始素材，按原仓库 NOTICE 要求保留署名与分辨率使用，使用与再分发受 Gym visual 条款约束。中文动作名由本站术语表翻译整理。详见 [NOTICE.md](./NOTICE.md)。
 - 完整免责与版权声明见应用内「关于与免责声明」页。

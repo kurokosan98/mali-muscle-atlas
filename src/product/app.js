@@ -94,7 +94,7 @@ export class App {
       </div>
       <div class="ftr-bottom">
         <span>2026 肌理 Muscle Atlas · 内容更新 2026-12-30</span>
-        <span>3D 数据：BodyParts3D / HRA（CC BY 4.0）· 引擎：human-atlas-3d（MIT）</span>
+        <span>3D 数据：BodyParts3D / HRA（CC BY 4.0）· 渲染组件：human-atlas-3d（MIT）</span>
       </div>`;
   }
 
