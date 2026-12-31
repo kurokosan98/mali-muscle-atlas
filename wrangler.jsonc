@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers（静态资源 / Workers Static Assets）部署配置
+  // 部署：npm run build && npx wrangler deploy（或在 Cloudflare Workers Builds 中连接本仓库）
+  // 注：项目使用 hash 路由（#/plans 等），无需 SPA 回退；dist/ 即全部静态产物。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mali-muscle-atlas",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist"
+  }
+}

@@ -27,17 +27,28 @@
 
 ```bash
 npm install
-
-# 可选：拉取动作演示媒体（约 140MB，第三方 © Gym visual 素材，按需下载；未拉取时演示位显示占位说明）
-npm run fetch:media
-npm run fetch:dataset-media
-
 npm run dev        # 开发服务：http://127.0.0.1:5178 （同时监听局域网，可手机 / 其他电脑访问）
 npm run build      # 生产构建到 dist/
 npm run preview -- --host 127.0.0.1 --port 4173
 ```
 
-> 演示媒体目录 `public/media/exercises/` 未纳入版本库（见 `.gitignore`）。克隆后执行上面两条 `fetch:*` 命令即可补齐；也可用 `npm run capture:assets`、`npm run capture:locators` 重新生成 `public/img` 中的模型截图素材（需先启动预览服务）。
+> 动作演示媒体已随仓库提供（`public/media/exercises/`，180×180，约 138MB，© Gym visual，署名与条款见 NOTICE.md）；如需从上游重新同步，可执行 `npm run fetch:media && npm run fetch:dataset-media`。`npm run capture:assets` / `npm run capture:locators` 可重新生成 `public/img` 中的模型截图素材（需先启动预览服务）。
+
+### 部署到 Cloudflare Workers（静态资源）
+
+项目已包含 `wrangler.jsonc`（`assets.directory = ./dist`），可直接部署为 Workers Static Assets（无服务端逻辑）：
+
+```bash
+npm run build
+npx wrangler deploy        # 或 npm run deploy；首次会要求登录 Cloudflare
+npm run deploy:dry         # 仅校验配置，不上传
+```
+
+在 Cloudflare Dashboard 用 Git 连接部署（Workers Builds）时：
+- 根目录 `/`；构建命令 `npm run build`；部署命令 `npx wrangler deploy`；预览构建命令使用 `npx wrangler versions upload`
+- 构建环境 Node 版本由 `.node-version`（22）与 `package.json engines` 指定
+- 产物为一个纯静态 Worker：~2,800 个文件（<20,000 上限），单文件最大约 4.6MB（<25MiB 上限）；hash 路由无需 SPA 回退
+- 个人训练计划 / 训练历史保存在浏览器 localStorage，与部署位置无关
 
 ## 常用脚本
 
@@ -69,7 +80,7 @@ tools/               素材截取、数据集生成、回归验证脚本
 public/
   data/              3D 模型数据（BodyParts3D / HRA，CC BY 4.0）
   img/               模型截图素材（首页主视觉、正背面图、定位图）
-  media/exercises/   动作演示 GIF / 缩略图（© Gym visual，脚本下载，不入库）
+  media/exercises/   动作演示 GIF / 缩略图（180×180，© Gym visual，已入库）
 ```
 
 ## 数据与素材来源
