@@ -252,3 +252,30 @@
   .pc-stat { padding: 7px 4px; }
   .pc-stat b { font-size: 14px; }
 }
+
+/* ---------------- 移动端：动作选择弹层更大关闭按钮与安全区 ---------------- */
+@media (max-width: 760px) {
+  .pick-mask { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .pick-box { max-height: 86vh; max-height: 86dvh; border-radius: 16px; }
+  .pk-head { padding: 12px 14px; }
+  .pk-head .ed-icobtn { width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; flex: none; }
+  .pk-search { padding: 10px 14px 0; }
+  .pk-types { padding: 8px 14px 2px; }
+  .pk-list { padding: 6px 8px 10px; }
+  .pk-foot { padding: 8px 14px; }
+  .pk-foot .btn { height: 38px; padding: 0 16px; }
+  .ed-add-btn { padding: 9px 12px; }
+  .ed-icobtn { width: 32px; height: 32px; }
+  .ed-item-del { width: 36px; height: 36px; }
+}
+
+/* ---------------- 选择弹层标题/列表排版修正 ---------------- */
+.pk-row > span:first-child { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pk-row .pk-name { display: block; line-height: 1.35; }
+.pk-row .pk-meta { display: block; line-height: 1.4; margin-top: 2px; }
+@media (max-width: 760px) {
+  .pk-head { position: relative; flex-wrap: wrap; row-gap: 3px; padding: 13px 14px 10px; }
+  .pk-head b { flex: 0 0 auto; white-space: nowrap; font-size: 16px; padding-right: 46px; }
+  .pk-head small { flex: 1 0 100%; font-size: 11px; line-height: 1.5; padding-right: 4px; }
+  .pk-head .ed-icobtn { position: absolute; right: 10px; top: 9px; }
+}

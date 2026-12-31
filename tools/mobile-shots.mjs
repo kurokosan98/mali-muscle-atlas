@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const exe = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const b = await puppeteer.launch({ executablePath: exe, headless: 'new', args: ['--no-sandbox','--disable-gpu-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--window-size=390,844'] });
+const p = await b.newPage(); await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+const base = 'http://127.0.0.1:4173'; const wait = (ms) => new Promise(r => setTimeout(r, ms));
+await p.goto(base + '/#/', { waitUntil: 'load' }); await wait(900);
+await p.click('#hdrMenuBtn'); await wait(400); await p.screenshot({ path: 'shots/m-menu.png' });
+await p.goto(base + '/#/explore', { waitUntil: 'load' }); await wait(4500);
+await p.click('#exLeftToggle'); await wait(600); await p.screenshot({ path: 'shots/m-drawer.png' });
+await p.setViewport({ width: 390, height: 600, deviceScaleFactor: 2 });
+await p.goto(base + '/#/about', { waitUntil: 'load' }); await wait(900);
+await p.click('#siteHeader [data-fix]'); await wait(600); await p.screenshot({ path: 'shots/m-modal.png' });
+await p.setViewport({ width: 390, height: 700, deviceScaleFactor: 2 });
+await p.goto(base + '/#/plan/new', { waitUntil: 'load' }); await wait(900);
+await p.click('[data-add-ex="main"]'); await wait(500); await p.type('#pkInput', '深蹲'); await wait(500); await p.screenshot({ path: 'shots/m-picker.png' });
+await b.close();

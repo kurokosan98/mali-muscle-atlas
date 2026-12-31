@@ -30,9 +30,11 @@ function buildDom() {
   root.innerHTML = `
     <canvas id="exCanvas" aria-label="3D 人体肌腱与肌肉模型"></canvas>
     <div class="ex-grid" aria-hidden="true"></div>
+    <div class="ex-scrim" id="exScrim" hidden></div>
 
     <aside class="ex-left" id="exLeft" aria-label="探索导航">
       <div class="ex-left-head">
+        <button type="button" class="ex-left-close" id="exLeftClose" aria-label="关闭导航面板">${icon('close')}</button>
         <div class="eyebrow"><span class="dot"></span>3D EXPLORER</div>
         <h1>3D 肌肉探索</h1>
         <p>以肌腱模式查看全身肌腱与骨骼参照，或切换到肌肉模式点击任意肌肉。</p>
@@ -174,13 +176,33 @@ function buildDom() {
     if (t && engine) engine.selectEntity(t.dataset.selectMuscle, { focus: true });
   });
   root.querySelector('#exLeftToggle').addEventListener('click', () => {
-    root.querySelector('#exLeft').classList.toggle('open');
+    const open = root.querySelector('#exLeft').classList.contains('open');
+    if (open) closeLeftOnMobile(); else openLeftOnMobile();
   });
+  root.querySelector('#exLeftClose').addEventListener('click', () => closeLeftOnMobile());
+  root.querySelector('#exScrim').addEventListener('click', () => closeLeftOnMobile());
   document.getElementById('exCanvas').addEventListener('dblclick', () => { closeLeftOnMobile(); });
+  if (!escBound) {
+    escBound = true;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root && !root.hidden && root.querySelector('#exLeft.open')) closeLeftOnMobile();
+    });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 980 && root && root.querySelector('#exLeft.open')) closeLeftOnMobile(); });
+  }
+}
+
+let escBound = false;
+
+function openLeftOnMobile() {
+  const el = root.querySelector('#exLeft'), sc = root.querySelector('#exScrim');
+  el.classList.add('open');
+  if (sc) sc.hidden = false;
 }
 
 function closeLeftOnMobile() {
-  if (window.innerWidth < 980) root.querySelector('#exLeft').classList.remove('open');
+  const el = root.querySelector('#exLeft'), sc = root.querySelector('#exScrim');
+  el.classList.remove('open');
+  if (sc) sc.hidden = true;
 }
 
 function renderRegionTree() {
@@ -333,6 +355,7 @@ async function ensureEngine() {
 export async function openExplore(app, query) {
   if (!domBuilt) buildDom();
   root.classList.remove('fallback');
+  closeLeftOnMobile();
   syncViewUi('front'); syncSexUi('male');
   syncModeUi('tendon');
   renderRegionTree();

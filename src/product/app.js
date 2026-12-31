@@ -49,7 +49,7 @@ export class App {
           <span class="brand-mark" aria-hidden="true">${icon('body')}</span>
           <span class="brand-txt"><b>肌理</b><small>Muscle Atlas</small></span>
         </a>
-        <nav class="main-nav" aria-label="主导航">
+        <nav class="main-nav" id="mainNav" aria-label="主导航">
           ${NAV.map((n) => `<a href="${n.href}" data-nav="${n.key}">${esc(n.label)}</a>`).join('')}
         </nav>
         <div class="hdr-right">
@@ -58,7 +58,7 @@ export class App {
             <input type="search" id="hdrSearchInput" name="q" placeholder="搜索肌肉、动作或问题" autocomplete="off" aria-label="全站搜索" />
           </form>
           <button class="hdr-fix" data-fix="整体内容" title="内容纠错">${icon('edit')}<span>纠错</span></button>
-          <button class="hdr-menu" id="hdrMenuBtn" aria-label="打开导航菜单">${icon('layers')}</button>
+          <button class="hdr-menu" id="hdrMenuBtn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mainNav">${icon('layers')}</button>
         </div>
       </div>`;
 
@@ -118,8 +118,11 @@ export class App {
     });
     // 移动端菜单
     const nav = this.header.querySelector('.main-nav');
-    this.header.querySelector('#hdrMenuBtn').addEventListener('click', () => nav.classList.toggle('open'));
-    nav.addEventListener('click', (e) => { if (e.target.closest('a')) nav.classList.remove('open'); });
+    const menuBtn = this.header.querySelector('#hdrMenuBtn');
+    const setMenu = (on) => { nav.classList.toggle('open', on); menuBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!nav.classList.contains('open')); });
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !e.target.closest('.main-nav') && !e.target.closest('#hdrMenuBtn')) setMenu(false); });
 
     // 内容纠错（P-11）
     document.addEventListener('click', (e) => {
@@ -135,6 +138,7 @@ export class App {
     });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !this.modal.hidden) this.closeFixModal();
+      if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false);
       if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && this.route !== 'explore') {
         e.preventDefault(); input.focus();
       }
@@ -143,6 +147,8 @@ export class App {
 
   openFixModal(entity) {
     this.modal.hidden = false;
+    this.modal.scrollTop = 0;
+    document.body.classList.add('modal-open');
     this.modal.querySelector('#fixEntity').value = entity || '未指定条目';
     this.modal.querySelector('#fixForm').hidden = false;
     this.modal.querySelector('#fixDone').hidden = true;
@@ -151,7 +157,7 @@ export class App {
     setTimeout(() => this.modal.querySelector('textarea').focus(), 30);
   }
 
-  closeFixModal() { this.modal.hidden = true; }
+  closeFixModal() { this.modal.hidden = true; document.body.classList.remove('modal-open'); }
 
   #submitFix() {
     const form = this.modal.querySelector('#fixForm');
@@ -217,6 +223,8 @@ export class App {
     else { route = 'home'; }
 
     this.route = route;
+    this.header.querySelector('.main-nav')?.classList.remove('open');
+    this.header.querySelector('#hdrMenuBtn')?.setAttribute('aria-expanded', 'false');
     if (route === 'home') html = homeView();
     const isExplore = route === 'explore';
     document.body.classList.toggle('route-explore', isExplore);

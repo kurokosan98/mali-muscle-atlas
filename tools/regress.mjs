@@ -598,6 +598,93 @@ await step('plan.复制与删除计划', async () => {
   return { before, mid: mid.n, end };
 });
 
+// ---------- 移动端：弹层 / 抽屉关闭兼容
+await step('mobile.顶栏菜单开合与外部点击关闭', async () => {
+  await page.setViewport({ width: 390, height: 844 });
+  await go('#/', 900);
+  await click('#hdrMenuBtn', 350);
+  let r = await page.evaluate(() => ({ open: document.querySelector('.main-nav').classList.contains('open'), expanded: document.querySelector('#hdrMenuBtn').getAttribute('aria-expanded'), display: getComputedStyle(document.querySelector('.main-nav')).display }));
+  assert(r.open && r.expanded === 'true' && r.display !== 'none', 'mobile menu open failed: ' + JSON.stringify(r));
+  await page.mouse.click(330, 700); await sleep(350);
+  r = await page.evaluate(() => ({ open: document.querySelector('.main-nav').classList.contains('open'), expanded: document.querySelector('#hdrMenuBtn').getAttribute('aria-expanded') }));
+  assert(!r.open && r.expanded === 'false', 'mobile menu outside-close failed: ' + JSON.stringify(r));
+  await page.setViewport({ width: 1440, height: 900 });
+});
+await step('mobile.3D 探索抽屉可关闭（X / 遮罩 / Esc）与眉检关闭', async () => {
+  await page.setViewport({ width: 390, height: 844 });
+  await go('#/explore', 4200);
+  await click('#exLeftToggle', 550);
+  let r = await page.evaluate(() => {
+    const b = document.querySelector('#exLeftClose'); const rect = b.getBoundingClientRect();
+    return { open: document.querySelector('#exLeft').classList.contains('open'), scrim: !document.querySelector('#exScrim').hidden, display: getComputedStyle(b).display, w: rect.width, h: rect.height, right: innerWidth - rect.right, top: rect.top };
+  });
+  assert(r.open && r.scrim && r.display !== 'none' && r.w >= 36 && r.h >= 36 && r.top >= 0 && r.right >= 0, 'drawer open/close-btn failed: ' + JSON.stringify(r));
+  await click('#exLeftClose', 650);
+  let c = await page.evaluate(() => ({ open: document.querySelector('#exLeft').classList.contains('open'), scrimHidden: document.querySelector('#exScrim').hidden }));
+  assert(!c.open && c.scrimHidden, 'drawer close-btn failed: ' + JSON.stringify(c));
+  await click('#exLeftToggle', 550); await page.mouse.click(365, 420); await sleep(450);
+  c = await page.evaluate(() => ({ open: document.querySelector('#exLeft').classList.contains('open'), scrimHidden: document.querySelector('#exScrim').hidden }));
+  assert(!c.open && c.scrimHidden, 'drawer scrim-close failed: ' + JSON.stringify(c));
+  await click('#exLeftToggle', 550); await page.keyboard.press('Escape'); await sleep(450);
+  c = await page.evaluate(() => ({ open: document.querySelector('#exLeft').classList.contains('open'), scrimHidden: document.querySelector('#exScrim').hidden }));
+  assert(!c.open && c.scrimHidden, 'drawer Esc-close failed: ' + JSON.stringify(c));
+  // 从抽屉选中肌肉后自动收起，眉检可通过关闭按钮关闭
+  await click('#exLeftToggle', 550);
+  await click('.rgroup[data-r="R08"] .rhead', 1100);
+  await click('.mchip[data-m="gluteus-maximus"]', 2400);
+  let s = await page.evaluate(() => ({ insp: !document.querySelector('#exInspector').hidden, drawer: document.querySelector('#exLeft').classList.contains('open'), scrimHidden: document.querySelector('#exScrim').hidden }));
+  assert(s.insp && !s.drawer && s.scrimHidden, 'drawer auto close/inspector failed: ' + JSON.stringify(s));
+  const closeRect = await page.evaluate(() => { const b = document.querySelector('#exInspector [data-close-insp]'); const r = b.getBoundingClientRect(); return { w: r.width, h: r.height, top: r.top, right: innerWidth - r.right, bottom: innerHeight - r.bottom }; });
+  assert(closeRect.w >= 26 && closeRect.top >= 0 && closeRect.right >= 0, 'inspector close btn off-screen: ' + JSON.stringify(closeRect));
+  await click('#exInspector [data-close-insp]', 800);
+  s = await page.evaluate(() => document.querySelector('#exInspector').hidden);
+  assert(s, 'inspector close failed');
+  await page.setViewport({ width: 1440, height: 900 });
+});
+await step('mobile.纠错弹窗小屏可关闭且不被截断', async () => {
+  await page.setViewport({ width: 390, height: 600 });
+  await go('#/about', 900);
+  await click('#siteHeader [data-fix]', 550);
+  let r = await page.evaluate(() => {
+    const m = document.querySelector('#fixModal'); const c = m.querySelector('.modal-close'); const b = c.getBoundingClientRect();
+    return { shown: !m.hidden, locked: document.body.classList.contains('modal-open'), w: b.width, h: b.height, top: b.top, right: innerWidth - b.right, overflowY: getComputedStyle(m).overflowY };
+  });
+  assert(r.shown && r.locked && r.w >= 36 && r.h >= 36 && r.top >= 0 && r.right >= 0, 'fix modal small-screen failed: ' + JSON.stringify(r));
+  await click('#fixModal .modal-close', 450);
+  let c = await page.evaluate(() => ({ hidden: document.querySelector('#fixModal').hidden, locked: document.body.classList.contains('modal-open') }));
+  assert(c.hidden && !c.locked, 'fix modal close failed: ' + JSON.stringify(c));
+  // 提交后「我知道了」关闭
+  await click('#siteHeader [data-fix]', 450);
+  await page.type('#fixModal textarea', '移动端弹窗关闭测试');
+  await click('#fixForm button[type="submit"]', 450);
+  const done = await page.evaluate(() => { const b = document.querySelector('#fixDone [data-modal-close]'); const r = b.getBoundingClientRect(); return { shown: !document.querySelector('#fixDone').hidden, w: r.width, h: r.height, top: r.top }; });
+  assert(done.shown && done.w > 0 && done.top < 600, 'fix done view not visible: ' + JSON.stringify(done));
+  await page.evaluate(() => document.querySelector('#fixDone [data-modal-close]').click()); await sleep(350);
+  c = await page.evaluate(() => document.querySelector('#fixModal').hidden);
+  assert(c, 'fix done close failed');
+  await page.setViewport({ width: 1440, height: 900 });
+});
+await step('mobile.训练计划动作选择弹层可关闭（X / 遮罩 / Esc）', async () => {
+  await page.setViewport({ width: 390, height: 700 });
+  await go('#/plan/new', 1000);
+  await click('[data-add-ex="main"]', 500);
+  const r = await page.evaluate(() => {
+    const box = document.querySelector('.pick-box').getBoundingClientRect(); const c = document.querySelector('#pkClose').getBoundingClientRect(); const d = document.querySelector('#pkDone').getBoundingClientRect();
+    return { open: !document.querySelector('#pickMask').hidden, boxTop: box.top, boxBottom: box.bottom, vh: innerHeight, closeW: c.width, closeH: c.height, closeTop: c.top, doneBottom: d.bottom };
+  });
+  assert(r.open && r.closeW >= 36 && r.closeH >= 36 && r.closeTop >= 0 && r.boxTop >= 0 && r.boxBottom <= r.vh + 1 && r.doneBottom <= r.vh + 1, 'picker mobile layout failed: ' + JSON.stringify(r));
+  await click('#pkClose', 400);
+  let c = await page.evaluate(() => ({ hidden: document.querySelector('#pickMask').hidden, overflow: document.body.style.overflow }));
+  assert(c.hidden && c.overflow === '', 'picker close-btn failed: ' + JSON.stringify(c));
+  await click('[data-add-ex="main"]', 450); await page.mouse.click(195, 8); await sleep(350);
+  c = await page.evaluate(() => document.querySelector('#pickMask').hidden);
+  assert(c, 'picker mask close failed');
+  await click('[data-add-ex="main"]', 400); await page.keyboard.press('Escape'); await sleep(350);
+  c = await page.evaluate(() => document.querySelector('#pickMask').hidden);
+  assert(c, 'picker Esc close failed');
+  await page.setViewport({ width: 1440, height: 900 });
+});
+
 // ---------- 3. 疼痛点位
 await go('#/pain', 800);
 await step('pain.点击人体点位跳转结果页', async () => {

@@ -988,3 +988,33 @@ a.link-tag:hover { border-color: var(--brand); color: var(--brand-600); backgrou
   .injury-facts > div { flex-direction: column; gap: 2px; }
   .injury-facts dt { width: auto; }
 }
+
+/* ---------------------------------------------------------------- 移动端兼容与弹层关闭修复 */
+.modal { display: flex; align-items: flex-start; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.modal-card { margin: auto; flex: none; }
+body.modal-open { overflow: hidden; }
+.ex-left-head { position: relative; }
+.ex-left-close { display: none; }
+.ex-scrim { display: none; }
+@media (max-width: 980px) {
+  .ex-left-head { padding-right: 60px; }
+  .ex-left-close { display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); box-shadow: var(--shadow-sm); cursor: pointer; }
+  .ex-left-close:hover, .ex-left-close:active { background: var(--soft); color: var(--ink); }
+  .ex-left-close .ico { width: 18px; height: 18px; }
+  .ex-scrim { display: block; position: absolute; inset: 0; z-index: 24; background: rgba(16, 28, 42, 0.36); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+  .ex-scrim[hidden] { display: none; }
+}
+@media (max-width: 760px) {
+  input, select, textarea { font-size: 16px; }
+  .hdr-fix, .hdr-menu { height: 40px; min-width: 40px; justify-content: center; }
+  .hdr-fix { padding: 0; width: 40px; }
+  .modal { padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
+  .modal-card { padding: 20px 16px 16px; border-radius: 14px; }
+  .modal-close { width: 40px; height: 40px; top: 8px; right: 8px; font-size: 17px; }
+  .modal-card h2 { padding-right: 36px; }
+  .fix-actions .btn { flex: 1; justify-content: center; height: 42px; }
+  .ex-toolbar { bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .ex-inspector { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .ex-left-toggle { top: 12px; left: 12px; height: 42px; }
+  .main-nav { max-height: calc(100dvh - 64px); overflow-y: auto; }
+}
