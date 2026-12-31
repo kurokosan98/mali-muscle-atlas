@@ -9,11 +9,13 @@ import { issueView } from './views/issues.js';
 import { searchView, mountSearch } from './views/search.js';
 import { aboutView } from './views/about.js';
 import { injuriesView, injuryDetailView, rehabListView, rehabDetailView } from './views/injuries.js';
+import { plansView, mountPlans, calendarView, mountCalendar, planEditorView, mountEditor, planSessionView, mountSession, leavePlan } from './plan/index.js';
 
 const NAV = [
   { key: 'home', label: '首页', href: '#/' },
   { key: 'explore', label: '3D 肌肉探索', href: '#/explore' },
   { key: 'exercises', label: '训练动作', href: '#/exercises' },
+  { key: 'plans', label: '训练计划', href: '#/plans' },
   { key: 'pain', label: '疼痛位置查询', href: '#/pain' },
   { key: 'about', label: '关于与免责声明', href: '#/about' },
 ];
@@ -80,6 +82,8 @@ export class App {
         <div class="ftr-col">
           <h4>学习与支持</h4>
           <a href="#/exercises">训练动作库</a>
+          <a href="#/plans">个人训练计划</a>
+          <a href="#/calendar">训练日历</a>
           <a href="#/pain">疼痛位置查询</a>
           <a href="#/injuries">运动损伤与康复参考</a>
           <a href="#/rehab">康复训练速查</a>
@@ -181,6 +185,7 @@ export class App {
   }
 
   render() {
+    leavePlan();
     const { segs, query } = parseHash();
     const [a, b] = segs;
     let route = 'home', html = '', mount = null, params = {};
@@ -199,6 +204,14 @@ export class App {
       if (b) { route = 'rehab-detail'; params = { id: b }; html = rehabDetailView({ params, query }); }
       else { route = 'rehab'; html = rehabListView(); }
     }
+    else if (a === 'plans') { route = 'plans'; html = plansView({ query }); mount = mountPlans; }
+    else if (a === 'calendar') { route = 'calendar'; html = calendarView({ query }); mount = mountCalendar; }
+    else if (a === 'plan') {
+      if (b === 'new') { route = 'plan-new'; html = planEditorView({ params: { id: '' } }); mount = mountEditor; }
+      else if (b === 'edit') { route = 'plan-edit'; params = { id: segs[2] || '' }; html = planEditorView({ params, query }); mount = mountEditor; }
+      else if (b === 'session') { route = 'plan-session'; params = { id: segs[2] || '' }; html = planSessionView({ params, query }); mount = mountSession; }
+      else { route = 'plans'; html = plansView({ query }); mount = mountPlans; }
+    }
     else if (a === 'search') { route = 'search'; html = searchView({ query }); mount = mountSearch; }
     else if (a === 'about') { route = 'about'; html = aboutView({ query }); }
     else { route = 'home'; }
@@ -210,7 +223,7 @@ export class App {
     this.header.classList.toggle('on-stage', isExplore);
 
     // nav active
-    const navKey = route === 'muscle' ? 'explore' : (route === 'exercise' || route === 'exercises') ? 'exercises' : (route === 'pain' || route === 'pain-point' || route === 'issue' || route === 'injuries' || route === 'injury' || route === 'rehab' || route === 'rehab-detail') ? 'pain' : route === 'about' ? 'about' : route === 'explore' ? 'explore' : 'home';
+    const navKey = route === 'muscle' ? 'explore' : (route === 'exercise' || route === 'exercises') ? 'exercises' : (route === 'pain' || route === 'pain-point' || route === 'issue' || route === 'injuries' || route === 'injury' || route === 'rehab' || route === 'rehab-detail') ? 'pain' : route === 'about' ? 'about' : (route === 'plans' || route === 'plan-new' || route === 'plan-edit' || route === 'plan-session' || route === 'calendar') ? 'plans' : route === 'explore' ? 'explore' : 'home';
     for (const el of this.header.querySelectorAll('[data-nav]')) el.classList.toggle('active', el.dataset.nav === navKey);
 
     if (isExplore) {
@@ -227,13 +240,13 @@ export class App {
       if (route === 'about' && query.sec) {
         requestAnimationFrame(() => document.getElementById(query.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       }
-      if (mount) mount(this.viewEl, { app: this, query });
+      if (mount) mount(this.viewEl, { app: this, query, params });
     }
     document.title = this.#title(route, query) + ' · 肌理 Muscle Atlas';
   }
 
   #title(route, query) {
-    const map = { home: '首页', explore: '3D 肌肉探索', muscle: '肌肉详情', exercises: '训练动作库', exercise: '动作详情', pain: '疼痛位置查询', 'pain-point': '点位结果', issue: '常见问题词条', injuries: '运动损伤与康复参考', injury: '损伤详情', rehab: '康复训练参考', 'rehab-detail': '康复训练详情', search: '搜索', about: '关于与免责声明' };
+    const map = { home: '首页', explore: '3D 肌肉探索', muscle: '肌肉详情', exercises: '训练动作库', exercise: '动作详情', pain: '疼痛位置查询', 'pain-point': '点位结果', issue: '常见问题词条', plans: '训练计划', 'plan-new': '新建训练计划', 'plan-edit': '编辑训练计划', 'plan-session': '正在训练', calendar: '训练日历', injuries: '运动损伤与康复参考', injury: '损伤详情', rehab: '康复训练参考', 'rehab-detail': '康复训练详情', search: '搜索', about: '关于与免责声明' };
     return map[route] || '肌理';
   }
 }
